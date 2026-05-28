@@ -13,8 +13,8 @@ export default function PackageManagement() {
   const [form, setForm] = useState(emptyPkg)
   const [saving, setSaving] = useState(false)
 
-  const fetch = () => api.get('/packages/all').then(r => setPackages(r.data.data || []))
-  useEffect(fetch, [])
+  const loadPackages = () => api.get('/packages/all').then(r => setPackages(r.data.data || []))
+  useEffect(() => { loadPackages() }, [])
 
   const openCreate = () => { setForm(emptyPkg); setEditing(null); setShowForm(true) }
   const openEdit = (p) => { setForm({ ...p, destinations: undefined }); setEditing(p.id); setShowForm(true) }
@@ -31,7 +31,7 @@ export default function PackageManagement() {
         toast.success('Package created')
       }
       setShowForm(false)
-      fetch()
+      loadPackages()
     } catch (err) {
       toast.error(err.response?.data?.message || 'Save failed')
     } finally {
@@ -43,13 +43,13 @@ export default function PackageManagement() {
     if (!confirm('Delete this package and all its destinations?')) return
     await api.delete(`/packages/${id}`)
     toast.success('Package deleted')
-    fetch()
+    loadPackages()
   }
 
   const toggleStatus = async (pkg) => {
     await api.put(`/packages/${pkg.id}`, { ...pkg, status: pkg.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', destinations: undefined })
     toast.success('Status updated')
-    fetch()
+    loadPackages()
   }
 
   return (

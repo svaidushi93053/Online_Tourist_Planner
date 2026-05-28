@@ -13,8 +13,8 @@ export default function VehicleManagement() {
   const [form, setForm] = useState(empty)
   const [saving, setSaving] = useState(false)
 
-  const fetch = () => api.get('/vehicles').then(r => setVehicles(r.data.data || [])).finally(() => setLoading(false))
-  useEffect(fetch, [])
+  const loadVehicles = () => api.get('/vehicles').then(r => setVehicles(r.data.data || [])).finally(() => setLoading(false))
+  useEffect(() => { loadVehicles() }, [])
 
   const openCreate = () => { setForm(empty); setEditing(null); setShowForm(true) }
   const openEdit = (v) => { setForm({ ...v }); setEditing(v.id); setShowForm(true) }
@@ -31,7 +31,7 @@ export default function VehicleManagement() {
         toast.success('Vehicle added')
       }
       setShowForm(false)
-      fetch()
+      loadVehicles()
     } catch (err) {
       toast.error(err.response?.data?.message || 'Save failed')
     } finally {
@@ -43,7 +43,7 @@ export default function VehicleManagement() {
     if (!confirm('Delete this vehicle?')) return
     await api.delete(`/vehicles/${id}`)
     toast.success('Vehicle deleted')
-    fetch()
+    loadVehicles()
   }
 
   return (
@@ -104,6 +104,8 @@ export default function VehicleManagement() {
           <tbody className="divide-y divide-gray-100">
             {loading ? (
               <tr><td colSpan={8} className="py-10 text-center text-gray-400">Loading...</td></tr>
+            ) : vehicles.length === 0 ? (
+              <tr><td colSpan={8} className="py-10 text-center text-gray-400">No vehicles found. Add one above.</td></tr>
             ) : vehicles.map(v => (
               <tr key={v.id} className="hover:bg-gray-50">
                 <td className="px-4 py-3 font-medium">{v.vehicleType}</td>
