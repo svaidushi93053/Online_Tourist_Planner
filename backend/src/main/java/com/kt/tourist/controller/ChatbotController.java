@@ -18,6 +18,6 @@ public class ChatbotController {
 
     @PostMapping("/suggest")
     public ResponseEntity<ApiResponse<Map<String, Object>>> suggest(@RequestBody ChatRequest req) {
-        return ResponseEntity.ok(ApiResponse.ok("Suggestions", chatbotService.getSuggestions(req.getMessage())));
+        return ResponseEntity.ok(ApiResponse.ok("Suggestions", chatbotService.getSuggestions(req.getMessage(), req.getHistory())));
     }
 }

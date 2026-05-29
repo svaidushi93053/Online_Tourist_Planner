@@ -1,58 +1,74 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { MapPin, LogOut, User, LayoutDashboard, Package } from 'lucide-react'
+import { useTheme } from '../context/ThemeContext'
+import { MapPin, LogOut, User, LayoutDashboard, Package, Sun, Moon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 export default function Navbar() {
   const { user, logout, isAdmin } = useAuth()
+  const { theme, toggle } = useTheme()
   const navigate = useNavigate()
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login')
-  }
+  const handleLogout = () => { logout(); navigate('/login') }
 
   return (
-    <nav className="bg-blue-900 text-white shadow-lg">
+    <nav className="bg-rose-900 dark:bg-zinc-900 text-white shadow-lg border-b border-rose-800 dark:border-zinc-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2 font-bold text-xl">
-            <MapPin className="h-6 w-6 text-yellow-400" />
-            <span>KT Tourist Planner</span>
+          <Link to="/" className="flex items-center gap-2 font-bold text-xl hover:opacity-90 transition-opacity">
+            <MapPin className="h-6 w-6 text-rose-300" />
+            <span>WanderNest</span>
           </Link>
 
-          <div className="flex items-center gap-4">
-            <Link to="/packages" className="flex items-center gap-1 hover:text-yellow-300 transition-colors text-sm">
-              <Package className="h-4 w-4" /> Packages
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Link to="/packages" className="flex items-center gap-1 hover:text-rose-300 transition-colors text-sm px-2 py-1 rounded">
+              <Package className="h-4 w-4" />
+              <span className="hidden sm:inline">Packages</span>
             </Link>
 
             {user ? (
               <>
                 <Link
                   to={isAdmin ? '/admin' : '/dashboard'}
-                  className="flex items-center gap-1 hover:text-yellow-300 transition-colors text-sm"
+                  className="flex items-center gap-1 hover:text-rose-300 transition-colors text-sm px-2 py-1 rounded"
                 >
                   <LayoutDashboard className="h-4 w-4" />
-                  {isAdmin ? 'Admin' : 'Dashboard'}
+                  <span className="hidden sm:inline">{isAdmin ? 'Admin' : 'Dashboard'}</span>
                 </Link>
-                <div className="flex items-center gap-2 text-sm text-blue-200">
+                <span className="hidden md:flex items-center gap-1 text-sm text-rose-200 dark:text-zinc-400 px-2">
                   <User className="h-4 w-4" />
-                  <span>{user.name}</span>
-                </div>
-                <button
+                  {user.name}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={handleLogout}
-                  className="flex items-center gap-1 text-sm bg-blue-700 hover:bg-blue-600 px-3 py-1.5 rounded-lg transition-colors"
+                  className="text-white hover:text-rose-300 hover:bg-rose-800/50 dark:hover:bg-zinc-800 gap-1 cursor-pointer"
                 >
-                  <LogOut className="h-4 w-4" /> Logout
-                </button>
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">Logout</span>
+                </Button>
               </>
             ) : (
               <>
-                <Link to="/login" className="text-sm hover:text-yellow-300 transition-colors">Login</Link>
-                <Link to="/register" className="text-sm bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-semibold px-3 py-1.5 rounded-lg transition-colors">
-                  Register
+                <Link to="/login" className="text-sm hover:text-rose-300 transition-colors px-2 py-1">
+                  Login
                 </Link>
+                <Button asChild size="sm" className="bg-rose-400 hover:bg-rose-300 text-rose-900 font-semibold">
+                  <Link to="/register">Register</Link>
+                </Button>
               </>
             )}
+
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggle}
+              className="text-white hover:text-rose-300 hover:bg-rose-800/50 dark:hover:bg-zinc-800 cursor-pointer"
+              aria-label="Toggle dark mode"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </Button>
           </div>
         </div>
       </div>

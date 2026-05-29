@@ -10,7 +10,7 @@ export default function ChatbotButton() {
       {open && <ChatbotWindow onClose={() => setOpen(false)} />}
       <button
         onClick={() => setOpen(o => !o)}
-        className="bg-blue-600 hover:bg-blue-700 text-white rounded-full p-4 shadow-2xl transition-all duration-200 hover:scale-110 flex items-center gap-2"
+        className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full p-4 shadow-2xl transition-all duration-200 hover:scale-110 flex items-center gap-2"
         title="AI Travel Assistant"
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}

@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../services/api'
 import toast from 'react-hot-toast'
-import { Plus, Pencil, Trash2, X, MapPin, Eye, ToggleLeft, ToggleRight, Loader2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, MapPin, ToggleLeft, ToggleRight, Loader2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 const emptyPkg = { name: '', description: '', capacity: '', totalDays: '', totalNights: '', price: '', imageUrl: '', status: 'ACTIVE' }
 
@@ -55,86 +61,96 @@ export default function PackageManagement() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Package Management</h1>
-        <button onClick={openCreate} className="btn-primary flex items-center gap-2 text-sm">
+        <h1 className="text-2xl font-bold text-foreground">Package Management</h1>
+        <Button onClick={openCreate} className="flex items-center gap-2 text-sm">
           <Plus className="h-4 w-4" /> Add Package
-        </button>
+        </Button>
       </div>
 
       {showForm && (
-        <div className="card p-6 mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold">{editing ? 'Edit Package' : 'New Package'}</h2>
-            <button onClick={() => setShowForm(false)}><X className="h-4 w-4 text-gray-400" /></button>
-          </div>
-          <form onSubmit={handleSave} className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div className="col-span-2 md:col-span-3">
-              <label className="block text-xs font-medium text-gray-700 mb-1">Package Name</label>
-              <input className="input" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required placeholder="Goa Beach Paradise" />
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-semibold text-foreground">{editing ? 'Edit Package' : 'New Package'}</h2>
+              <button onClick={() => setShowForm(false)}><X className="h-4 w-4 text-muted-foreground" /></button>
             </div>
-            <div className="col-span-2 md:col-span-3">
-              <label className="block text-xs font-medium text-gray-700 mb-1">Description</label>
-              <textarea className="input" rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Package description..." />
-            </div>
-            {[
-              { label: 'Capacity', key: 'capacity', type: 'number', ph: '30' },
-              { label: 'Total Days', key: 'totalDays', type: 'number', ph: '5' },
-              { label: 'Total Nights', key: 'totalNights', type: 'number', ph: '4' },
-              { label: 'Price per Person (₹)', key: 'price', type: 'number', ph: '8500' },
-            ].map(f => (
-              <div key={f.key}>
-                <label className="block text-xs font-medium text-gray-700 mb-1">{f.label}</label>
-                <input type={f.type} className="input" placeholder={f.ph} value={form[f.key] || ''} onChange={e => setForm({ ...form, [f.key]: e.target.value })} required />
+            <form onSubmit={handleSave} className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="col-span-2 md:col-span-3">
+                <label className="block text-xs font-medium text-foreground mb-1">Package Name</label>
+                <Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required placeholder="Goa Beach Paradise" />
               </div>
-            ))}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
-              <select className="input" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
-                <option value="ACTIVE">Active</option>
-                <option value="INACTIVE">Inactive</option>
-              </select>
-            </div>
-            <div className="col-span-2 md:col-span-3">
-              <label className="block text-xs font-medium text-gray-700 mb-1">Image URL (optional)</label>
-              <input className="input" type="url" value={form.imageUrl || ''} onChange={e => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://..." />
-            </div>
-            <div className="col-span-2 md:col-span-3 flex gap-3">
-              <button type="submit" disabled={saving} className="btn-primary text-sm flex items-center gap-2">
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                {editing ? 'Update' : 'Create'} Package
-              </button>
-              <button type="button" onClick={() => setShowForm(false)} className="btn-secondary text-sm">Cancel</button>
-            </div>
-          </form>
-        </div>
+              <div className="col-span-2 md:col-span-3">
+                <label className="block text-xs font-medium text-foreground mb-1">Description</label>
+                <Textarea rows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Package description..." />
+              </div>
+              {[
+                { label: 'Capacity', key: 'capacity', type: 'number', ph: '30' },
+                { label: 'Total Days', key: 'totalDays', type: 'number', ph: '5' },
+                { label: 'Total Nights', key: 'totalNights', type: 'number', ph: '4' },
+                { label: 'Price per Person (₹)', key: 'price', type: 'number', ph: '8500' },
+              ].map(f => (
+                <div key={f.key}>
+                  <label className="block text-xs font-medium text-foreground mb-1">{f.label}</label>
+                  <Input type={f.type} placeholder={f.ph} value={form[f.key] || ''} onChange={e => setForm({ ...form, [f.key]: e.target.value })} required />
+                </div>
+              ))}
+              <div>
+                <label className="block text-xs font-medium text-foreground mb-1">Status</label>
+                <Select value={form.status} onValueChange={v => setForm({ ...form, status: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ACTIVE">Active</SelectItem>
+                    <SelectItem value="INACTIVE">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="col-span-2 md:col-span-3">
+                <label className="block text-xs font-medium text-foreground mb-1">Image URL (optional)</label>
+                <Input type="url" value={form.imageUrl || ''} onChange={e => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://..." />
+              </div>
+              <div className="col-span-2 md:col-span-3 flex gap-3">
+                <Button type="submit" disabled={saving} className="text-sm flex items-center gap-2">
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                  {editing ? 'Update' : 'Create'} Package
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setShowForm(false)} className="text-sm">Cancel</Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {packages.map(pkg => (
-          <div key={pkg.id} className="card p-5">
+          <Card key={pkg.id} className="p-5">
             <div className="flex items-start justify-between mb-2">
-              <h3 className="font-bold text-gray-900 flex-1">{pkg.name}</h3>
-              <button onClick={() => toggleStatus(pkg)} className={pkg.status === 'ACTIVE' ? 'text-green-500' : 'text-gray-400'}>
+              <h3 className="font-bold text-foreground flex-1">{pkg.name}</h3>
+              <button onClick={() => toggleStatus(pkg)} className={pkg.status === 'ACTIVE' ? 'text-green-500' : 'text-muted-foreground'}>
                 {pkg.status === 'ACTIVE' ? <ToggleRight className="h-5 w-5" /> : <ToggleLeft className="h-5 w-5" />}
               </button>
             </div>
-            <p className="text-xs text-gray-500 line-clamp-2 mb-3">{pkg.description}</p>
-            <div className="flex gap-2 text-xs text-gray-500 mb-4">
+            <p className="text-xs text-muted-foreground line-clamp-2 mb-3">{pkg.description}</p>
+            <div className="flex gap-2 text-xs text-muted-foreground mb-4">
               <span>{pkg.totalDays}D/{pkg.totalNights}N</span>
               <span>•</span>
               <span>₹{pkg.price?.toLocaleString()}/person</span>
               <span>•</span>
               <span>{pkg.destinations?.length || 0} destinations</span>
             </div>
-            <span className={pkg.status === 'ACTIVE' ? 'badge-green' : 'badge-red'}>{pkg.status}</span>
+            <Badge className={pkg.status === 'ACTIVE'
+              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+              : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+            }>{pkg.status}</Badge>
             <div className="flex gap-2 mt-4">
-              <Link to={`/admin/packages/${pkg.id}/destinations`} className="btn-secondary text-xs flex-1 text-center flex items-center justify-center gap-1">
-                <MapPin className="h-3 w-3" /> Destinations
-              </Link>
-              <button onClick={() => openEdit(pkg)} className="text-blue-600 hover:text-blue-800 p-2"><Pencil className="h-4 w-4" /></button>
-              <button onClick={() => handleDelete(pkg.id)} className="text-red-500 hover:text-red-700 p-2"><Trash2 className="h-4 w-4" /></button>
+              <Button asChild variant="outline" className="text-xs flex-1 gap-1">
+                <Link to={`/admin/packages/${pkg.id}/destinations`}>
+                  <MapPin className="h-3 w-3" /> Destinations
+                </Link>
+              </Button>
+              <button onClick={() => openEdit(pkg)} className="text-primary hover:text-primary/80 p-2"><Pencil className="h-4 w-4" /></button>
+              <button onClick={() => handleDelete(pkg.id)} className="text-destructive hover:text-destructive/80 p-2"><Trash2 className="h-4 w-4" /></button>
             </div>
-          </div>
+          </Card>
         ))}
       </div>
     </div>
